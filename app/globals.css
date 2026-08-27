@@ -1,26 +1,146 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* warm-cream-ink palette family
+     cream/bone ground, dark ink text, one warm bronze/terra accent.
+     Restraint per family definition — no second accent color; only tonal steps + typography weight for hierarchy. */
+  --cream: oklch(96.5% 0.014 74);        /* page base */
+  --cream-2: oklch(93% 0.020 72);        /* card face */
+  --cream-3: oklch(88% 0.028 68);        /* deeper paper */
+  --paper-warm: oklch(90% 0.022 70);
+  --ink: oklch(18% 0.020 40);            /* deep warm-black */
+  --ink-2: oklch(30% 0.018 40);          /* body text */
+  --ink-3: oklch(50% 0.020 40);          /* micro/mono */
+  --hairline: oklch(35% 0.020 40 / 0.16);
+  --hairline-2: oklch(35% 0.020 40 / 0.28);
+
+  --bronze: oklch(54% 0.13 45);          /* primary warm accent */
+  --bronze-deep: oklch(45% 0.14 42);     /* pressed/hover state */
+  --bronze-glow: oklch(72% 0.10 60);     /* highlight tone */
+
+  --background: var(--cream);
+  --foreground: var(--ink);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-cream-2: var(--cream-2);
+  --color-cream-3: var(--cream-3);
+  --color-paper-warm: var(--paper-warm);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-bronze: var(--bronze);
+  --color-bronze-deep: var(--bronze-deep);
+  --color-bronze-glow: var(--bronze-glow);
+  --color-hairline: var(--hairline);
+  --color-hairline-2: var(--hairline-2);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--cream) !important;
+  color: var(--ink);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cream) !important;
+  color: var(--ink);
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--bronze);
+  color: var(--cream);
+}
+
+/* Paper grain — warm-cream-ink editorial-luxury texture rule */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 51;
+  opacity: 0.045;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.26  0 0 0 0 0.20  0 0 0 0.6 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+}
+
+/* Warm ambient glow */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(60rem 45rem at 10% -8%, oklch(72% 0.10 60 / 0.18), transparent 60%),
+    radial-gradient(70rem 50rem at 110% 40%, oklch(54% 0.13 45 / 0.06), transparent 60%);
+}
+
+.font-display { font-family: var(--font-display), system-ui, sans-serif; letter-spacing: -0.01em; }
+.font-body { font-family: var(--font-body), system-ui, sans-serif; }
+.font-mono { font-family: var(--font-mono), ui-monospace, monospace; }
+
+/* Rounded-friendly card architecture — softer bezel, more physical, no dark inner core */
+.paper-card {
+  background: var(--cream-2);
+  border-radius: 1.5rem;
+  border: 1px solid var(--hairline);
+  box-shadow:
+    0 1px 0 oklch(100% 0 0 / 0.35) inset,
+    0 30px 60px -30px oklch(18% 0.020 40 / 0.10);
+}
+.paper-card-deep {
+  background: var(--cream-3);
+  border-radius: 1.5rem;
+  border: 1px solid var(--hairline);
+  box-shadow:
+    0 1px 0 oklch(100% 0 0 / 0.4) inset,
+    0 30px 60px -30px oklch(18% 0.020 40 / 0.12);
+}
+.ink-card {
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 1.5rem;
+  box-shadow:
+    0 1px 0 oklch(100% 0 0 / 0.08) inset,
+    0 40px 80px -30px oklch(18% 0.020 40 / 0.35);
+}
+
+/* Reveal */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 900ms var(--ease-out), transform 900ms var(--ease-out); }
+.reveal.is-in { opacity: 1; transform: translateY(0); }
+
+/* Marquee */
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.marquee-track { animation: marquee 60s linear infinite; }
+
+/* Pulse dot bronze */
+@keyframes pulse-bronze {
+  0%, 100% { box-shadow: 0 0 0 0 oklch(54% 0.13 45 / 0.55); }
+  50% { box-shadow: 0 0 0 10px oklch(54% 0.13 45 / 0); }
+}
+.pulse-dot { animation: pulse-bronze 2200ms var(--ease-out) infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .marquee-track, .pulse-dot { animation: none; }
+}
+
+:focus-visible {
+  outline: 2px solid var(--bronze);
+  outline-offset: 3px;
+  border-radius: 2px;
 }
